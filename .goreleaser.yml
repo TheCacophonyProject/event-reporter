@@ -30,6 +30,8 @@ nfpms:
   file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Arch }}"
   formats:
     - deb
+  deb:
+    compression: xz
   bindir: /usr/bin
   contents:
     - src: _release/event-reporter.service
