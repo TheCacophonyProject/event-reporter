@@ -112,7 +112,7 @@ func (Args) Version() string {
 
 var defaultArgs = Args{
 	DBPath:   "/var/lib/event-reporter.db",
-	Interval: 12 * time.Hour,
+	Interval: 2 * time.Hour,
 }
 
 func procArgs(input []string) (Args, error) {
