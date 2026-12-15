@@ -175,9 +175,12 @@ func Run(inputArgs []string, ver string) error {
 				break // Can just be a service activating
 			}
 
+			// Logs are useful context for the event, but not essential. If they can't be read
+			// (e.g. the journal is empty), report the failure without them rather than
+			// returning, which would stop the watcher and miss every later failure.
 			rawLogs, _, err := getLogs(unitName, numLogLines)
 			if err != nil {
-				return err
+				log.Errorf("Couldn't get the logs of %s, reporting without them: %v", unitName, err)
 			}
 
 			log.Printf("Service failed. unitName: %s, activeState: %s", unitName, activeState)
@@ -277,7 +280,6 @@ func unitTypeName(fullUnitName string) string {
 }
 
 func getLogs(unitName string, numLines int) ([]string, bool, error) {
-	failed := false
 	cmd := exec.Command(
 		"journalctl",
 		"-u", unitName,
@@ -287,10 +289,20 @@ func getLogs(unitName string, numLines int) ([]string, bool, error) {
 	if err != nil {
 		return nil, false, err
 	}
-	strLogs := strings.Split(strings.Trim(string(out), "\n"), "\n")
+	return parseLogs(out)
+}
+
+// parseLogs reads the output of journalctl's `--output=json`, a JSON object per line. There are
+// no lines when the unit has nothing in the journal, which is the case for a unit that fails
+// before journald has its first message from it.
+func parseLogs(out []byte) ([]string, bool, error) {
+	failed := false
 	var logs []string
 
-	for _, strlog := range strLogs {
+	for _, strlog := range strings.Split(string(out), "\n") {
+		if strings.TrimSpace(strlog) == "" {
+			continue
+		}
 		var rawLog LogsRaw
 		if err := json.Unmarshal([]byte(strlog), &rawLog); err != nil {
 			return nil, false, err
