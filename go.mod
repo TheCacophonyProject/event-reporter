@@ -5,7 +5,7 @@ go 1.25.0
 require (
 	github.com/TheCacophonyProject/go-api v1.4.1
 	github.com/TheCacophonyProject/go-utils v0.1.3
-	github.com/TheCacophonyProject/modemd v1.15.1
+	github.com/TheCacophonyProject/modemd v1.19.0
 	github.com/alexflint/go-arg v1.4.2
 	github.com/boltdb/bolt v1.3.1
 	github.com/coreos/go-systemd/v22 v22.3.2
